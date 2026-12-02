@@ -19,6 +19,9 @@ public interface VisitaRepository extends JpaRepository<Visita, Long> {
     // US17 - bandeja del anfitrión
     List<Visita> findByPublicacionAnfitrionIdOrderByCreadaEnDesc(Long anfitrionId);
 
+    // Validación TB4 - solicitudes enviadas por el buscador
+    List<Visita> findByBuscadorIdOrderByCreadaEnDesc(Long buscadorId);
+
     // US19 - interesados de una publicación
     List<Visita> findByPublicacionIdOrderByCreadaEnDesc(Long publicacionId);
 

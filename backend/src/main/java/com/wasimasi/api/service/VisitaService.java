@@ -93,17 +93,34 @@ public class VisitaService {
         visita.setMotivoRespuesta(request.getEstado() == EstadoVisita.RECHAZADA
                 ? limpiar(request.getMotivoRespuesta()) : null);
         visita.setActualizadaEn(LocalDateTime.now());
+        if (visita.getVistaEn() == null) {
+            visita.setVistaEn(visita.getActualizadaEn());
+        }
         if (visita.getEstado() == EstadoVisita.CONFIRMADA && publicacion.getVivienda() != null) {
             grupos.incorporarVisitaConfirmada(grupos.bloquear(publicacion.getVivienda().getId()), visita.getBuscador());
         }
         return visitaMapper.toDto(visitaRepository.save(visita));
     }
 
-    /** US17 - Listar las visitas recibidas por el anfitrión autenticado. */
-    @Transactional(readOnly = true)
+    /**
+     * US17 - Listar las visitas recibidas por el anfitrión autenticado.
+     * Validación TB4: al abrir su bandeja, las solicitudes pendientes quedan
+     * marcadas como vistas para que el estudiante lo sepa.
+     */
+    @Transactional
     public List<VisitaResponseDTO> misVisitasComoAnfitrion(Long anfitrionId) {
-        return visitaRepository.findByPublicacionAnfitrionIdOrderByCreadaEnDesc(anfitrionId)
-                .stream()
+        List<Visita> visitas = visitaRepository.findByPublicacionAnfitrionIdOrderByCreadaEnDesc(anfitrionId);
+        LocalDateTime ahora = LocalDateTime.now();
+        visitas.stream()
+                .filter(v -> v.getEstado() == EstadoVisita.PENDIENTE && v.getVistaEn() == null)
+                .forEach(v -> v.setVistaEn(ahora));
+        return visitas.stream().map(visitaMapper::toDto).toList();
+    }
+
+    /** Validación TB4 - El buscador sigue el estado de sus solicitudes de visita. */
+    @Transactional(readOnly = true)
+    public List<VisitaResponseDTO> misSolicitudes(Long buscadorId) {
+        return visitaRepository.findByBuscadorIdOrderByCreadaEnDesc(buscadorId).stream()
                 .map(visitaMapper::toDto)
                 .toList();
     }

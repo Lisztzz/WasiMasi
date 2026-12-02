@@ -63,6 +63,8 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.PATCH, "/publicaciones/{id}/estado").hasRole("ANFITRION")
                         .requestMatchers(HttpMethod.POST, "/visitas").hasRole("BUSCADOR")
                         .requestMatchers(HttpMethod.GET, "/visitas/mis-visitas").hasRole("ANFITRION")
+                        .requestMatchers(HttpMethod.GET, "/visitas/mis-solicitudes").hasRole("BUSCADOR")
+                        .requestMatchers("/usuarios/me/perfil-anfitrion").hasRole("ANFITRION")
                         .requestMatchers(HttpMethod.PATCH, "/visitas/*/respuesta").hasRole("ANFITRION")
                         .requestMatchers(HttpMethod.GET, "/visitas/publicacion/*/interesados").hasRole("ANFITRION")
                         .requestMatchers(HttpMethod.GET, "/reportes/**").hasRole("ANFITRION")

@@ -98,6 +98,9 @@ public class HerramientasAgente {
         detalle.put("mascotasPermitidas", p.getMascotasPermitidas());
         detalle.put("generoPreferido", p.getGeneroPreferido());
         detalle.put("servicios", p.getServicios());
+        // Validación TB4 - Perfil de convivencia del anfitrión (si lo completó).
+        detalle.put("tipoAnfitrion", p.getAnfitrionTipo());
+        detalle.put("habitosAnfitrion", p.getAnfitrionHabitos());
         return detalle;
     }
 

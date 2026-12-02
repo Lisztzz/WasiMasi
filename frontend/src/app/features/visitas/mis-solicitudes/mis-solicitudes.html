@@ -1,0 +1,61 @@
+<div class="wm-page">
+  <h1 class="titulo">{{ 'solicitudes.titulo' | t }}</h1>
+  <p class="subtitulo">{{ 'solicitudes.subtitulo' | t }}</p>
+
+  @if (cargando()) {
+    <p class="estado-carga" role="status"><mat-spinner diameter="24" aria-hidden="true" />{{ 'solicitudes.cargando' | t }}</p>
+  } @else if (error(); as mensaje) {
+    <p class="aviso error" role="alert"><mat-icon aria-hidden="true">error</mat-icon>{{ mensaje }}</p>
+  } @else if (!solicitudes().length) {
+    <div class="vacio wm-card">
+      <mat-icon aria-hidden="true">event_note</mat-icon>
+      <p>{{ 'solicitudes.vacio' | t }}</p>
+      <a mat-flat-button routerLink="/buscar">{{ 'solicitudes.irBuscar' | t }}</a>
+    </div>
+  } @else {
+    <ul class="lista">
+      @for (v of solicitudes(); track v.id) {
+        <li class="wm-card solicitud">
+          <header>
+            <div>
+              <h2>{{ v.publicacionTitulo || ('solicitudes.habitacion' | t: { zona: v.zona }) }}</h2>
+              <p class="meta">
+                {{ 'solicitudes.anfitrion' | t: { nombre: v.anfitrionNombre } }}
+                @if (v.precio) { · S/ {{ v.precio | number: '1.0-2' }} }
+              </p>
+            </div>
+            <span class="estado-pill" [class]="'estado-pill ' + v.estado.toLowerCase()">
+              {{ 'solicitudes.estado.' + v.estado | t }}
+            </span>
+          </header>
+
+          <ol class="pasos" [attr.aria-label]="'solicitudes.progreso' | t">
+            @for (paso of pasos(v); track $index) {
+              <li [class.hecho]="paso.hecho" [class.rechazo]="paso.hecho && paso.icono === 'cancel'">
+                <span class="burbuja"><mat-icon aria-hidden="true">{{ paso.icono }}</mat-icon></span>
+                <span class="texto">
+                  <strong>{{ paso.clave | t }}</strong>
+                  @if (paso.fecha) { <small>{{ fecha(paso.fecha) }}</small> }
+                </span>
+              </li>
+            }
+          </ol>
+
+          <dl class="datos">
+            <div><dt>{{ 'solicitudes.fechaVisita' | t }}</dt><dd>{{ fecha(v.fechaHora) }}</dd></div>
+            @if (v.comentario) {
+              <div><dt>{{ 'solicitudes.tuMensaje' | t }}</dt><dd>{{ v.comentario }}</dd></div>
+            }
+            @if (v.estado === 'RECHAZADA' && v.motivoRespuesta) {
+              <div class="motivo"><dt>{{ 'solicitudes.motivo' | t }}</dt><dd>{{ v.motivoRespuesta }}</dd></div>
+            }
+          </dl>
+
+          <a mat-button [routerLink]="['/publicaciones', v.publicacionId]">
+            <mat-icon aria-hidden="true">home</mat-icon>{{ 'solicitudes.verHabitacion' | t }}
+          </a>
+        </li>
+      }
+    </ul>
+  }
+</div>

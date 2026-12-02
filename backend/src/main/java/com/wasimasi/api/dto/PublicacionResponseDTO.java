@@ -23,6 +23,23 @@ public class PublicacionResponseDTO {
     private Long anfitrionId;
     private String anfitrionNombre;
     private boolean anfitrionVerificado;
+
+    /** Validación TB4 - ROOMIE (vive ahí y busca roomie) o PROPIETARIO (solo alquila). */
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    private String anfitrionTipo;
+
+    /** Validación TB4 - Hábitos de convivencia del anfitrión (claves de HabitoConvivencia). */
+    private List<String> anfitrionHabitos;
+
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    private String anfitrionSobreMi;
+
+    /** Validación TB4 - Indica si el anfitrión dejó un WhatsApp (sin revelar el número). */
+    private boolean anfitrionTieneWhatsapp;
+
+    /** Validación TB4 - Solo en el detalle y solo para estudiantes verificados. */
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    private String anfitrionWhatsapp;
     private String zona;
     private BigDecimal precio;
     private String descripcion;

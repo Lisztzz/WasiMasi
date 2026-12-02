@@ -38,6 +38,12 @@ public class VisitaController {
         return visitaService.misVisitasComoAnfitrion(Long.valueOf(jwt.getSubject()));
     }
 
+    /** Validación TB4 - Solicitudes enviadas por el buscador autenticado y su estado. */
+    @GetMapping("/mis-solicitudes")
+    public List<VisitaResponseDTO> misSolicitudes(@AuthenticationPrincipal Jwt jwt) {
+        return visitaService.misSolicitudes(Long.valueOf(jwt.getSubject()));
+    }
+
     /** US17 - Confirmar o rechazar una solicitud de una publicación propia. */
     @PatchMapping("/{id}/respuesta")
     public VisitaResponseDTO responder(

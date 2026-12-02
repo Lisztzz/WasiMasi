@@ -1,5 +1,5 @@
 import { Routes } from '@angular/router';
-import { anfitrionGuard, authGuard, invitadoGuard } from './core/guards/auth.guards';
+import { anfitrionGuard, authGuard, buscadorGuard, invitadoGuard } from './core/guards/auth.guards';
 import { MainLayout } from './shared/layout/main-layout/main-layout';
 
 export const routes: Routes = [
@@ -82,6 +82,13 @@ export const routes: Routes = [
         path: 'asistente',
         title: 'Asistente WasiMasi · WasiMasi',
         loadComponent: () => import('./features/asistente/asistente').then((m) => m.Asistente),
+      },
+      {
+        // Validación TB4 - El buscador sigue el estado de sus solicitudes de visita.
+        path: 'mis-solicitudes',
+        canActivate: [buscadorGuard],
+        title: 'Mis solicitudes de visita · WasiMasi',
+        loadComponent: () => import('./features/visitas/mis-solicitudes/mis-solicitudes').then((m) => m.MisSolicitudes),
       },
       {
         path: 'perfil',

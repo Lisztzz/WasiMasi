@@ -422,4 +422,53 @@ class PublicacionServiceTest {
                 .isInstanceOf(ResourceNotFoundException.class)
                 .hasMessage("No se encontro la publicacion con id 404");
     }
+
+    // ------------------------------------------------- Validación TB4: perfil del anfitrión
+
+    private Publicacion publicacionConPerfilDeAnfitrion() {
+        Publicacion p = publicacion(1L, true, "F", "agua,wifi");
+        p.getAnfitrion().setTipoAnfitrion(com.wasimasi.api.model.TipoAnfitrion.ROOMIE);
+        p.getAnfitrion().setHabitos("no_fuma,ordenado");
+        p.getAnfitrion().setWhatsapp("987654321");
+        return p;
+    }
+
+    private static Usuario estudiante(EstadoVerificacion estado) {
+        return Usuario.builder().id(77L).nombre("Sofia").rol(RolUsuario.BUSCADOR).estadoVerificacion(estado).build();
+    }
+
+    @Test
+    @DisplayName("TB4 - el detalle muestra el perfil del anfitrión y su WhatsApp a un estudiante verificado")
+    void detalleMuestraWhatsappAVerificado() {
+        when(publicacionRepository.findById(1L)).thenReturn(Optional.of(publicacionConPerfilDeAnfitrion()));
+        when(usuarioRepository.findById(77L)).thenReturn(Optional.of(estudiante(EstadoVerificacion.VERIFICADO)));
+
+        PublicacionResponseDTO respuesta = publicacionService.verDetalle(1L, 77L);
+
+        assertThat(respuesta.getAnfitrionTipo()).isEqualTo("ROOMIE");
+        assertThat(respuesta.getAnfitrionHabitos()).containsExactly("no_fuma", "ordenado");
+        assertThat(respuesta.isAnfitrionTieneWhatsapp()).isTrue();
+        assertThat(respuesta.getAnfitrionWhatsapp()).isEqualTo("987654321");
+    }
+
+    @Test
+    @DisplayName("TB4 - un estudiante sin verificar no ve el número, solo que existe")
+    void detalleOcultaWhatsappANoVerificado() {
+        when(publicacionRepository.findById(1L)).thenReturn(Optional.of(publicacionConPerfilDeAnfitrion()));
+        when(usuarioRepository.findById(77L)).thenReturn(Optional.of(estudiante(EstadoVerificacion.PENDIENTE)));
+
+        PublicacionResponseDTO respuesta = publicacionService.verDetalle(1L, 77L);
+
+        assertThat(respuesta.isAnfitrionTieneWhatsapp()).isTrue();
+        assertThat(respuesta.getAnfitrionWhatsapp()).isNull();
+    }
+
+    @Test
+    @DisplayName("TB4 - los resultados de búsqueda nunca llevan el número")
+    void busquedaNoExponeWhatsapp() {
+        PublicacionResponseDTO dto = publicacionMapper.toResponseDTO(publicacionConPerfilDeAnfitrion());
+
+        assertThat(dto.isAnfitrionTieneWhatsapp()).isTrue();
+        assertThat(dto.getAnfitrionWhatsapp()).isNull();
+    }
 }

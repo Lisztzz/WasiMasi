@@ -45,4 +45,7 @@ public class Visita {
     private LocalDateTime creadaEn;
 
     private LocalDateTime actualizadaEn;
+
+    /** Validación TB4 - Primera vez que el anfitrión vio la solicitud en su bandeja. */
+    private LocalDateTime vistaEn;
 }

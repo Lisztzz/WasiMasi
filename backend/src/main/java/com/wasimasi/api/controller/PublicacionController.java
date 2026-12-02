@@ -89,7 +89,7 @@ public class PublicacionController {
     }
 
     @GetMapping("/{id}")
-    public PublicacionResponseDTO verDetalle(@PathVariable Long id) {
-        return publicacionService.verDetalle(id);
+    public PublicacionResponseDTO verDetalle(@AuthenticationPrincipal Jwt jwt, @PathVariable Long id) {
+        return publicacionService.verDetalle(id, Long.valueOf(jwt.getSubject()));
     }
 }
