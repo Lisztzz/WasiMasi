@@ -2,6 +2,7 @@ package com.wasimasi.api.service;
 
 import com.wasimasi.api.dto.LoginRequestDTO;
 import com.wasimasi.api.dto.LoginResponseDTO;
+import com.wasimasi.api.dto.PerfilAnfitrionDTO;
 import com.wasimasi.api.dto.RegistroRequestDTO;
 import com.wasimasi.api.dto.UsuarioResponseDTO;
 import com.wasimasi.api.exception.BadRequestException;
@@ -13,6 +14,7 @@ import com.wasimasi.api.mapper.UsuarioMapper;
 import com.wasimasi.api.mapper.UsuarioMapperImpl;
 import com.wasimasi.api.model.EstadoVerificacion;
 import com.wasimasi.api.model.RolUsuario;
+import com.wasimasi.api.model.TipoAnfitrion;
 import com.wasimasi.api.model.Usuario;
 import com.wasimasi.api.repository.UsuarioRepository;
 import com.wasimasi.api.security.JwtService;
@@ -28,6 +30,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.util.ReflectionTestUtils;
 
+import java.util.List;
 import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -307,5 +310,71 @@ class UsuarioServiceTest {
         assertThatThrownBy(() -> usuarioService.obtener(404L))
                 .isInstanceOf(ResourceNotFoundException.class)
                 .hasMessage("No se encontro el usuario con id 404");
+    }
+
+    // ------------------------------------------------- Validación TB4: perfil del anfitrión
+
+    private static Usuario anfitrionSinPerfil() {
+        Usuario anfitrion = usuario(EstadoVerificacion.VERIFICADO);
+        anfitrion.setRol(RolUsuario.ANFITRION);
+        anfitrion.setCodigoEstudiante(null);
+        anfitrion.setUniversidad(null);
+        return anfitrion;
+    }
+
+    private static PerfilAnfitrionDTO perfil(List<String> habitos) {
+        return PerfilAnfitrionDTO.builder()
+                .tipoAnfitrion(TipoAnfitrion.ROOMIE)
+                .habitos(habitos)
+                .sobreMi("  Trabajo de día y me gusta el orden.  ")
+                .whatsapp("987654321")
+                .build();
+    }
+
+    @Test
+    @DisplayName("TB4 - el anfitrión guarda tipo, hábitos sin repetir, presentación y WhatsApp")
+    void actualizarPerfilAnfitrionNormalizaHabitos() {
+        Usuario anfitrion = anfitrionSinPerfil();
+        when(usuarioRepository.findById(USUARIO_ID)).thenReturn(Optional.of(anfitrion));
+        when(usuarioRepository.save(any(Usuario.class))).thenAnswer(inv -> inv.getArgument(0));
+
+        PerfilAnfitrionDTO respuesta = usuarioService.actualizarPerfilAnfitrion(USUARIO_ID,
+                perfil(List.of("NO_FUMA", "ordenado", "no_fuma")));
+
+        assertThat(anfitrion.getHabitos()).isEqualTo("no_fuma,ordenado");
+        assertThat(anfitrion.getSobreMi()).isEqualTo("Trabajo de día y me gusta el orden.");
+        assertThat(respuesta.getTipoAnfitrion()).isEqualTo(TipoAnfitrion.ROOMIE);
+        assertThat(respuesta.getHabitos()).containsExactly("no_fuma", "ordenado");
+        assertThat(respuesta.getWhatsapp()).isEqualTo("987654321");
+    }
+
+    @Test
+    @DisplayName("TB4 - un hábito que no existe se rechaza")
+    void habitoInvalidoLanzaBadRequest() {
+        when(usuarioRepository.findById(USUARIO_ID)).thenReturn(Optional.of(anfitrionSinPerfil()));
+
+        assertThatThrownBy(() -> usuarioService.actualizarPerfilAnfitrion(USUARIO_ID, perfil(List.of("baila"))))
+                .isInstanceOf(BadRequestException.class)
+                .hasMessage("Hábito no válido: baila");
+        verify(usuarioRepository, never()).save(any());
+    }
+
+    @Test
+    @DisplayName("TB4 - fuma y no fuma a la vez se rechaza")
+    void habitosContradictoriosLanzaBadRequest() {
+        when(usuarioRepository.findById(USUARIO_ID)).thenReturn(Optional.of(anfitrionSinPerfil()));
+
+        assertThatThrownBy(() -> usuarioService.actualizarPerfilAnfitrion(USUARIO_ID,
+                perfil(List.of("fuma", "no_fuma"))))
+                .isInstanceOf(BadRequestException.class);
+    }
+
+    @Test
+    @DisplayName("TB4 - un buscador no tiene perfil de anfitrión")
+    void buscadorNoTienePerfilAnfitrion() {
+        when(usuarioRepository.findById(USUARIO_ID)).thenReturn(Optional.of(usuario(EstadoVerificacion.VERIFICADO)));
+
+        assertThatThrownBy(() -> usuarioService.obtenerPerfilAnfitrion(USUARIO_ID))
+                .isInstanceOf(ForbiddenException.class);
     }
 }

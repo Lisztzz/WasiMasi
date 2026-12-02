@@ -2,6 +2,7 @@ package com.wasimasi.api.service;
 
 import com.wasimasi.api.dto.LoginRequestDTO;
 import com.wasimasi.api.dto.LoginResponseDTO;
+import com.wasimasi.api.dto.PerfilAnfitrionDTO;
 import com.wasimasi.api.dto.RegistroRequestDTO;
 import com.wasimasi.api.dto.UsuarioResponseDTO;
 import com.wasimasi.api.exception.BadRequestException;
@@ -11,6 +12,7 @@ import com.wasimasi.api.exception.ResourceNotFoundException;
 import com.wasimasi.api.exception.UnauthorizedException;
 import com.wasimasi.api.mapper.UsuarioMapper;
 import com.wasimasi.api.model.EstadoVerificacion;
+import com.wasimasi.api.model.HabitoConvivencia;
 import com.wasimasi.api.model.RolUsuario;
 import com.wasimasi.api.model.Usuario;
 import com.wasimasi.api.repository.UsuarioRepository;
@@ -21,7 +23,9 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import java.util.Arrays;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Set;
 
 /**
  * Reglas de negocio de US01 (registro), US02 (login) y US03/US04/US05
@@ -104,6 +108,73 @@ public class UsuarioService {
         Usuario usuario = usuarioRepository.findById(usuarioId)
                 .orElseThrow(() -> new ResourceNotFoundException("No se encontro el usuario con id " + usuarioId));
         return usuarioMapper.toResponseDTO(usuario);
+    }
+
+    /** Validación TB4 - Perfil de convivencia del anfitrión autenticado. */
+    public PerfilAnfitrionDTO obtenerPerfilAnfitrion(Long usuarioId) {
+        return aPerfil(buscarAnfitrion(usuarioId));
+    }
+
+    /**
+     * Validación TB4 - Guarda el tipo de anfitrión, sus hábitos, su presentación
+     * y su WhatsApp. Los campos vacíos se borran.
+     */
+    public PerfilAnfitrionDTO actualizarPerfilAnfitrion(Long usuarioId, PerfilAnfitrionDTO request) {
+        Usuario usuario = buscarAnfitrion(usuarioId);
+        usuario.setTipoAnfitrion(request.getTipoAnfitrion());
+        usuario.setHabitos(normalizarHabitos(request.getHabitos()));
+        usuario.setSobreMi(limpiar(request.getSobreMi()));
+        usuario.setWhatsapp(limpiar(request.getWhatsapp()));
+        return aPerfil(usuarioRepository.save(usuario));
+    }
+
+    private Usuario buscarAnfitrion(Long usuarioId) {
+        Usuario usuario = usuarioRepository.findById(usuarioId)
+                .orElseThrow(() -> new ResourceNotFoundException("No se encontro el usuario con id " + usuarioId));
+        if (usuario.getRol() != RolUsuario.ANFITRION) {
+            throw new ForbiddenException("Solo los anfitriones tienen perfil de convivencia");
+        }
+        return usuario;
+    }
+
+    private PerfilAnfitrionDTO aPerfil(Usuario usuario) {
+        return PerfilAnfitrionDTO.builder()
+                .tipoAnfitrion(usuario.getTipoAnfitrion())
+                .habitos(habitosComoLista(usuario.getHabitos()))
+                .sobreMi(usuario.getSobreMi())
+                .whatsapp(usuario.getWhatsapp())
+                .build();
+    }
+
+    /** Valida las claves, quita repetidos y rechaza pares que se contradicen. */
+    private String normalizarHabitos(List<String> habitos) {
+        if (habitos == null || habitos.isEmpty()) {
+            return null;
+        }
+        Set<HabitoConvivencia> elegidos = new LinkedHashSet<>();
+        for (String clave : habitos) {
+            elegidos.add(HabitoConvivencia.desdeClave(clave)
+                    .orElseThrow(() -> new BadRequestException("Hábito no válido: " + clave)));
+        }
+        if (elegidos.contains(HabitoConvivencia.FUMA) && elegidos.contains(HabitoConvivencia.NO_FUMA)) {
+            throw new BadRequestException("Elige solo una opción entre fuma y no fuma");
+        }
+        if (elegidos.contains(HabitoConvivencia.MADRUGADOR) && elegidos.contains(HabitoConvivencia.NOCTURNO)) {
+            throw new BadRequestException("Elige solo una opción entre madrugador y nocturno");
+        }
+        return String.join(",", elegidos.stream().map(HabitoConvivencia::clave).toList());
+    }
+
+    /** Convierte el CSV guardado en la lista que recibe el frontend. */
+    public static List<String> habitosComoLista(String csv) {
+        if (csv == null || csv.isBlank()) {
+            return List.of();
+        }
+        return Arrays.stream(csv.split(",")).map(String::trim).filter(c -> !c.isEmpty()).toList();
+    }
+
+    private static String limpiar(String valor) {
+        return valor == null || valor.isBlank() ? null : valor.trim();
     }
 
     private boolean tieneCorreoInstitucional(String correo) {

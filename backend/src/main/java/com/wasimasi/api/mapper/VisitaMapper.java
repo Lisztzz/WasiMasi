@@ -14,5 +14,7 @@ public interface VisitaMapper {
     @Mapping(target = "buscadorId", source = "buscador.id")
     @Mapping(target = "buscadorNombre", source = "buscador.nombre")
     @Mapping(target = "anfitrionNombre", source = "publicacion.anfitrion.nombre")
+    @Mapping(target = "publicacionTitulo", source = "publicacion.titulo")
+    @Mapping(target = "precio", source = "publicacion.precio")
     VisitaResponseDTO toDto(Visita visita);
 }

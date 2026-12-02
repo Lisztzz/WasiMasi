@@ -57,4 +57,19 @@ describe('UsuarioService', () => {
 
     expect(auth.actualizarUsuario).toHaveBeenCalledWith(usuario);
   });
+
+  it('lee y guarda el perfil de convivencia del anfitrión (validación TB4)', () => {
+    const perfil = { tipoAnfitrion: 'ROOMIE' as const, habitos: ['no_fuma'], sobreMi: 'Hola', whatsapp: '987654321' };
+
+    service.obtenerPerfilAnfitrion().subscribe((r) => expect(r).toEqual(perfil));
+    const get = httpMock.expectOne(`${api}/usuarios/me/perfil-anfitrion`);
+    expect(get.request.method).toBe('GET');
+    get.flush(perfil);
+
+    service.guardarPerfilAnfitrion(perfil).subscribe((r) => expect(r).toEqual(perfil));
+    const put = httpMock.expectOne(`${api}/usuarios/me/perfil-anfitrion`);
+    expect(put.request.method).toBe('PUT');
+    expect(put.request.body).toEqual(perfil);
+    put.flush(perfil);
+  });
 });

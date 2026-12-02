@@ -53,6 +53,23 @@ public class Usuario {
     @Builder.Default
     private EstadoVerificacion estadoVerificacion = EstadoVerificacion.PENDIENTE;
 
+    /** Validación TB4 - Solo ANFITRION: si comparte su departamento o solo alquila. */
+    @Enumerated(EnumType.STRING)
+    @Column(length = 20)
+    private TipoAnfitrion tipoAnfitrion;
+
+    /** Validación TB4 - Solo ANFITRION: claves de {@link HabitoConvivencia} separadas por coma. */
+    @Column(length = 300)
+    private String habitos;
+
+    /** Validación TB4 - Solo ANFITRION: presentación corta para los estudiantes. */
+    @Column(length = 300)
+    private String sobreMi;
+
+    /** Validación TB4 - Solo ANFITRION: celular para WhatsApp (9 dígitos, Perú). */
+    @Column(length = 15)
+    private String whatsapp;
+
     @Column(nullable = false, updatable = false)
     private LocalDateTime fechaCreacion;
 

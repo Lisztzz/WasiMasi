@@ -1,0 +1,44 @@
+.titulo { font: var(--mat-sys-headline-medium); color: var(--wm-primary); margin: 0 0 4px; }
+.subtitulo { font: var(--mat-sys-body-large); margin: 0 0 24px; }
+.estado-carga { display: flex; align-items: center; gap: 12px; }
+.aviso { display: flex; gap: 12px; padding: 12px 16px; border-radius: 12px; background: #fde7e4; color: var(--wm-error); }
+.vacio { display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 40px; text-align: center; }
+.vacio mat-icon { font-size: 48px; width: 48px; height: 48px; color: var(--wm-secondary); }
+
+.lista { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(380px, 1fr)); gap: 20px; }
+.solicitud { display: flex; flex-direction: column; gap: 16px; }
+.solicitud > a { align-self: flex-start; }
+header { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+h2 { font: var(--mat-sys-title-large); color: var(--wm-primary); margin: 0; }
+.meta { font: var(--mat-sys-body-medium); margin: 4px 0 0; }
+
+.estado-pill { flex: none; padding: 4px 12px; border-radius: 100px; font: var(--mat-sys-label-large); background: var(--wm-container); color: var(--wm-on-container); }
+.estado-pill.confirmada { background: var(--wm-success-container); color: var(--wm-success); }
+.estado-pill.rechazada, .estado-pill.cancelada { background: #fde7e4; color: var(--wm-error); }
+
+/* Línea de tiempo: enviada → vista → respondida */
+.pasos { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); position: relative; }
+.pasos::before { content: ''; position: absolute; top: 17px; left: 16%; right: 16%; height: 2px; background: var(--wm-border); }
+.pasos li { position: relative; display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; }
+.burbuja {
+  width: 36px; height: 36px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center;
+  background: var(--wm-white); border: 2px solid var(--wm-border); color: var(--mat-sys-on-surface-variant);
+}
+.burbuja mat-icon { font-size: 18px; width: 18px; height: 18px; }
+.pasos li.hecho .burbuja { background: var(--wm-success); border-color: var(--wm-success); color: var(--wm-white); }
+.pasos li.rechazo .burbuja { background: var(--wm-error); border-color: var(--wm-error); }
+.texto { display: flex; flex-direction: column; gap: 2px; }
+.texto strong { font: var(--mat-sys-label-large); color: var(--wm-primary); }
+.pasos li:not(.hecho) .texto strong { color: var(--mat-sys-on-surface-variant); font-weight: 400; }
+.texto small { font: var(--mat-sys-body-small); color: var(--mat-sys-on-surface-variant); }
+
+.datos { margin: 0; display: flex; flex-direction: column; gap: 8px; padding: 12px 16px; border-radius: 12px; background: var(--wm-surface); }
+.datos div { display: flex; justify-content: space-between; gap: 12px; }
+dt { font: var(--mat-sys-body-medium); }
+dd { margin: 0; font: var(--mat-sys-title-small); color: var(--wm-primary); text-align: right; }
+.motivo dd { color: var(--wm-error); }
+
+@media (max-width: 900px) {
+  .titulo { font: var(--mat-sys-headline-small); }
+  .lista { grid-template-columns: 1fr; }
+}

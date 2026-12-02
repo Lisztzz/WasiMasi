@@ -85,6 +85,30 @@
             <app-sello-verificacion [verificado]="p.anfitrionVerificado" textoOk="verif.sello.ANFITRION" />
           </div>
         </div>
+
+        <!-- Validación TB4 - Perfil de convivencia del anfitrión -->
+        <section class="perfil-anfitrion" [attr.aria-label]="'anfitrion.sobreMi' | t">
+          @if (p.anfitrionTipo) {
+            <p class="tipo-anfitrion">
+              <mat-icon aria-hidden="true">{{ p.anfitrionTipo === 'ROOMIE' ? 'diversity_3' : 'key' }}</mat-icon>
+              {{ 'anfitrion.tipo.' + p.anfitrionTipo | t }}
+            </p>
+          }
+          @if (p.anfitrionSobreMi) {
+            <p class="sobre-mi">“{{ p.anfitrionSobreMi }}”</p>
+          }
+          @if (p.anfitrionHabitos?.length) {
+            <h3>{{ 'anfitrion.habitos' | t }}</h3>
+            <ul class="habitos">
+              @for (h of p.anfitrionHabitos; track h) {
+                <li><mat-icon aria-hidden="true">{{ iconoHabito(h) }}</mat-icon>{{ 'habito.' + h | t }}</li>
+              }
+            </ul>
+          }
+          @if (!p.anfitrionTipo && !p.anfitrionSobreMi && !p.anfitrionHabitos?.length) {
+            <p class="sin-perfil">{{ 'anfitrion.sinPerfil' | t }}</p>
+          }
+        </section>
         <div class="acciones">
           @if (puedeContactar()) {
             <button mat-flat-button type="button" [disabled]="contactando()" (click)="contactar(p)">
@@ -96,6 +120,14 @@
                     [attr.aria-expanded]="mostrarFormularioVisita()">
               {{ 'detalle.visita' | t }}
             </button>
+          }
+          <!-- Validación TB4 - Contacto por WhatsApp (solo para usuarios verificados) -->
+          @if (enlaceWhatsapp(); as enlace) {
+            <a mat-stroked-button class="whatsapp" [href]="enlace" target="_blank" rel="noopener">
+              <mat-icon aria-hidden="true">chat</mat-icon>{{ 'anfitrion.whatsapp' | t }}
+            </a>
+          } @else if (p.anfitrionTieneWhatsapp && puedeContactar()) {
+            <p class="aviso-whatsapp"><mat-icon aria-hidden="true">lock</mat-icon>{{ 'anfitrion.whatsappVerifica' | t }}</p>
           }
         </div>
         @if (errorContacto(); as mensaje) {

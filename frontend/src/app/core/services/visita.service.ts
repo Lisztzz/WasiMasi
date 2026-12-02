@@ -15,6 +15,11 @@ export class VisitaService {
     return this.http.post<Visita>(this.api, request);
   }
 
+  /** Validación TB4 - Solicitudes enviadas por el buscador y su estado. */
+  misSolicitudes(): Observable<Visita[]> {
+    return this.http.get<Visita[]>(`${this.api}/mis-solicitudes`);
+  }
+
   /** US17 - Visitas recibidas por el anfitrión autenticado. */
   misVisitas(): Observable<Visita[]> {
     return this.http.get<Visita[]>(`${this.api}/mis-visitas`);

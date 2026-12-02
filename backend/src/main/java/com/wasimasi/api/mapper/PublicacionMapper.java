@@ -3,6 +3,7 @@ package com.wasimasi.api.mapper;
 import com.wasimasi.api.dto.PublicacionResponseDTO;
 import com.wasimasi.api.model.EstadoVerificacion;
 import com.wasimasi.api.model.Publicacion;
+import com.wasimasi.api.service.UsuarioService;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 import org.mapstruct.Named;
@@ -19,6 +20,11 @@ public interface PublicacionMapper {
     @Mapping(target = "anfitrionId", source = "anfitrion.id")
     @Mapping(target = "anfitrionNombre", source = "anfitrion.nombre")
     @Mapping(target = "anfitrionVerificado", source = "anfitrion.estadoVerificacion", qualifiedByName = "verificado")
+    @Mapping(target = "anfitrionTipo", source = "anfitrion.tipoAnfitrion")
+    @Mapping(target = "anfitrionHabitos", source = "anfitrion.habitos", qualifiedByName = "habitos")
+    @Mapping(target = "anfitrionSobreMi", source = "anfitrion.sobreMi")
+    @Mapping(target = "anfitrionTieneWhatsapp", source = "anfitrion.whatsapp", qualifiedByName = "tieneValor")
+    @Mapping(target = "anfitrionWhatsapp", ignore = true)
     @Mapping(target = "viviendaId", source = "vivienda.id")
     @Mapping(target = "condicionesNoNegociables", source = "condicionesNoNegociables", qualifiedByName = "csvALista")
     PublicacionResponseDTO toResponseDTO(Publicacion publicacion);
@@ -34,6 +40,17 @@ public interface PublicacionMapper {
                 .filter(clave -> !clave.isEmpty())
                 .map(clave -> clave.toLowerCase(Locale.ROOT))
                 .toList();
+    }
+
+    /** Validación TB4 - Los hábitos se guardan como CSV y se exponen como lista. */
+    @Named("habitos")
+    default List<String> habitos(String csv) {
+        return UsuarioService.habitosComoLista(csv);
+    }
+
+    @Named("tieneValor")
+    default boolean tieneValor(String valor) {
+        return valor != null && !valor.isBlank();
     }
 
     /** Un anfitrión solo se considera verificado cuando su estado es VERIFICADO. */

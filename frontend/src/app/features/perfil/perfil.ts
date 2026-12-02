@@ -10,6 +10,7 @@ import { AuthService } from '../../core/services/auth.service';
 import { UsuarioService } from '../../core/services/usuario.service';
 import { mensajeDeError } from '../../core/utils/api-error';
 import { iniciales } from '../../shared/layout/main-layout/main-layout';
+import { PerfilAnfitrionCard } from './perfil-anfitrion/perfil-anfitrion';
 
 interface Paso {
   clave: string;
@@ -19,7 +20,7 @@ interface Paso {
 /** US03/US04/US05 - Perfil y verificación de identidad (mock-up 05). */
 @Component({
   selector: 'app-perfil',
-  imports: [MatButtonModule, MatIconModule, MatProgressSpinnerModule, TranslatePipe],
+  imports: [MatButtonModule, MatIconModule, MatProgressSpinnerModule, TranslatePipe, PerfilAnfitrionCard],
   templateUrl: './perfil.html',
   styleUrl: './perfil.scss',
 })
