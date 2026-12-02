@@ -82,6 +82,18 @@ Configuracion (variables de entorno, nunca en el repositorio):
 | POST | `/api/agente/acciones/{id}/confirmar` | US22 | BUSCADOR (dueño de la propuesta) |
 | POST | `/api/agente/acciones/{id}/cancelar` | US22 | BUSCADOR (dueño de la propuesta) |
 
+## Mejoras de la validación TB4
+
+Salen de las entrevistas de validación con estudiantes (Milagros y Pamela):
+
+| Hallazgo | Mejora | Endpoints |
+| --- | --- | --- |
+| "Quiero saber si el anfitrión vive ahí y cuáles son sus hábitos" | Perfil de convivencia: tipo de anfitrión (`ROOMIE` o `PROPIETARIO`), hasta 8 hábitos y una presentación corta. Se muestra en el detalle de la habitación. | `GET` / `PUT /usuarios/me/perfil-anfitrion` (ANFITRION) |
+| "Quiero contactar al anfitrión por otras redes" | WhatsApp opcional del anfitrión. El número solo llega en el detalle y solo a usuarios verificados; la búsqueda nunca lo expone. | `GET /publicaciones/{id}` |
+| "No sé si el anfitrión vio mi solicitud" | La solicitud se marca como vista cuando el anfitrión abre su bandeja (o la responde), y el estudiante sigue su estado: enviada → vista → respondida. | `GET /visitas/mis-solicitudes` (BUSCADOR) |
+
+Los hábitos válidos están en `HabitoConvivencia`; `fuma`/`no_fuma` y `madrugador`/`nocturno` no se pueden elegir juntos.
+
 ## Endpoints (primera version)
 
 | Metodo | Ruta | US | Acceso | Descripcion |
