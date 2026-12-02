@@ -208,13 +208,38 @@ public class PublicacionService {
     }
 
     public PublicacionResponseDTO verDetalle(Long publicacionId) {
-        Publicacion publicacion = publicacionRepository.findById(publicacionId)
-                .orElseThrow(() -> new ResourceNotFoundException(
-                        "No se encontro la publicacion con id " + publicacionId));
+        return aDetalle(buscarParaDetalle(publicacionId));
+    }
+
+    /**
+     * US11 + validación TB4 - Detalle visto por un usuario. El WhatsApp del
+     * anfitrión solo se muestra a usuarios verificados (o al propio anfitrión).
+     */
+    public PublicacionResponseDTO verDetalle(Long publicacionId, Long solicitanteId) {
+        Publicacion publicacion = buscarParaDetalle(publicacionId);
+        PublicacionResponseDTO response = aDetalle(publicacion);
+        Usuario anfitrion = publicacion.getAnfitrion();
+        boolean esElAnfitrion = anfitrion.getId().equals(solicitanteId);
+        boolean verificado = solicitanteId != null && usuarioRepository.findById(solicitanteId)
+                .map(u -> u.getEstadoVerificacion() == EstadoVerificacion.VERIFICADO)
+                .orElse(false);
+        if (esElAnfitrion || verificado) {
+            response.setAnfitrionWhatsapp(anfitrion.getWhatsapp());
+        }
+        return response;
+    }
+
+    /** El detalle no conoce los filtros usados en la búsqueda, así que no lleva avisos. */
+    private PublicacionResponseDTO aDetalle(Publicacion publicacion) {
         PublicacionResponseDTO response = publicacionMapper.toResponseDTO(publicacion);
-        // El detalle no conoce los filtros usados en la búsqueda, así que no lleva avisos.
         response.setCondicionesNegociablesIncumplidas(List.of());
         return response;
+    }
+
+    private Publicacion buscarParaDetalle(Long publicacionId) {
+        return publicacionRepository.findById(publicacionId)
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "No se encontro la publicacion con id " + publicacionId));
     }
 
     /** Acepta M/F (o Any) sin importar mayúsculas; rejects any other value. */
