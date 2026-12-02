@@ -13,6 +13,9 @@ export interface Visita {
   id: number;
   publicacionId: number;
   zona: string;
+  /** Validación TB4 - Datos para reconocer la habitación en "Mis solicitudes". */
+  publicacionTitulo?: string | null;
+  precio?: number;
   buscadorId: number;
   buscadorNombre: string;
   anfitrionNombre: string;
@@ -22,6 +25,8 @@ export interface Visita {
   motivoRespuesta: string | null;
   creadaEn: string;
   actualizadaEn: string | null;
+  /** Validación TB4 - Cuándo la vio el anfitrión; null = todavía no la ve. */
+  vistaEn?: string | null;
 }
 
 export interface VisitaRespuestaRequest {

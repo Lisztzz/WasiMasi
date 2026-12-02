@@ -24,6 +24,7 @@ import { mensajeDeError } from '../../../core/utils/api-error';
 import {
   esCondicionNegociable, textoCoordenadas, textoGenero, textoMascotas, textoServicios,
 } from '../../../core/utils/condiciones-publicacion';
+import { enlaceWhatsapp, iconoHabito } from '../../../core/utils/habitos';
 import { MapaResultados } from '../../../shared/components/mapa-resultados/mapa-resultados';
 import { SelloVerificacion } from '../../../shared/components/sello-verificacion/sello-verificacion';
 import { iniciales } from '../../../shared/layout/main-layout/main-layout';
@@ -105,6 +106,14 @@ export class Detalle {
       && this.auth.usuario()?.id !== this.publicacion()?.anfitrionId
       && this.publicacion()?.estado === 'ACTIVA',
   );
+  /** Validación TB4 - Ícono de cada hábito del anfitrión. */
+  protected readonly iconoHabito = iconoHabito;
+  /** Validación TB4 - wa.me con un saludo ya escrito; solo existe si la API mandó el número. */
+  protected readonly enlaceWhatsapp = computed(() => {
+    const p = this.publicacion();
+    if (!p?.anfitrionWhatsapp || this.esPropietario()) return null;
+    return enlaceWhatsapp(p.anfitrionWhatsapp, this.i18n.t('anfitrion.whatsappMensaje', { zona: p.zona }));
+  });
   /** Para "Volver a resultados" con los mismos filtros. */
   protected readonly volverParams = computed(() => this.publicaciones.ultimaBusqueda() ?? {});
   protected readonly inicialesAnfitrion = computed(() => iniciales(this.publicacion()?.anfitrionNombre));
@@ -343,7 +352,11 @@ export class Detalle {
         this.selectorHoraAbierto.set(false);
         this.horaElegida24.set('');
         this.visitaForm.reset({ fecha: null, hora: '', comentario: '' });
-        this.snack.open(this.i18n.t('visitas.solicitudExitosa'), this.i18n.t('comun.cerrar'), { duration: 5000 });
+        // Validación TB4 - Desde aquí el estudiante puede seguir el estado de su solicitud.
+        this.snack
+          .open(this.i18n.t('visitas.solicitudExitosa'), this.i18n.t('visitas.verSolicitudes'), { duration: 6000 })
+          .onAction()
+          .subscribe(() => this.router.navigate(['/mis-solicitudes']));
       },
       error: (err) => this.errorVisita.set(mensajeDeError(err, this.i18n)),
     });

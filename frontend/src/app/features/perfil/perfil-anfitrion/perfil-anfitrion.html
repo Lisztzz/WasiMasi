@@ -1,0 +1,68 @@
+<section class="wm-card perfil-anfitrion" aria-labelledby="titulo-perfil-anf" [attr.aria-busy]="cargando()">
+  <h2 id="titulo-perfil-anf">{{ 'perfilAnf.titulo' | t }}</h2>
+  <p class="ayuda">{{ 'perfilAnf.ayuda' | t }}</p>
+
+  @if (error(); as mensaje) {
+    <p class="aviso error" role="alert"><mat-icon aria-hidden="true">error</mat-icon>{{ mensaje }}</p>
+  }
+
+  @if (cargando()) {
+    <p class="cargando" role="status"><mat-spinner diameter="22" aria-hidden="true" />{{ 'perfil.cargando' | t }}</p>
+  } @else {
+    <form [formGroup]="form" (ngSubmit)="guardar()">
+      <fieldset>
+        <legend>{{ 'perfilAnf.tipo' | t }}</legend>
+        <mat-radio-group formControlName="tipoAnfitrion" class="tipos">
+          @for (tipo of tipos; track tipo) {
+            <mat-radio-button [value]="tipo">
+              <span class="tipo-texto">
+                <mat-icon aria-hidden="true">{{ tipo === 'ROOMIE' ? 'diversity_3' : 'key' }}</mat-icon>
+                {{ 'anfitrion.tipo.' + tipo | t }}
+              </span>
+            </mat-radio-button>
+          }
+        </mat-radio-group>
+      </fieldset>
+
+      <fieldset>
+        <legend>{{ 'perfilAnf.habitos' | t }}</legend>
+        <div class="habitos" role="group">
+          @for (h of habitosDisponibles; track h.clave) {
+            <button type="button" class="habito" [class.elegido]="elegido(h.clave)"
+                    [attr.aria-pressed]="elegido(h.clave)"
+                    [disabled]="!elegido(h.clave) && limiteAlcanzado()"
+                    (click)="alternarHabito(h.clave)">
+              <mat-icon aria-hidden="true">{{ elegido(h.clave) ? 'check' : h.icono }}</mat-icon>
+              {{ 'habito.' + h.clave | t }}
+            </button>
+          }
+        </div>
+      </fieldset>
+
+      <mat-form-field appearance="outline">
+        <mat-label>{{ 'perfilAnf.sobreMi' | t }}</mat-label>
+        <textarea matInput formControlName="sobreMi" rows="3" maxlength="300"
+                  [placeholder]="'perfilAnf.sobreMiEjemplo' | t"></textarea>
+        <mat-hint align="end">{{ form.controls.sobreMi.value.length }}/300</mat-hint>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>{{ 'perfilAnf.whatsapp' | t }}</mat-label>
+        <span matTextPrefix>+51&nbsp;</span>
+        <input matInput formControlName="whatsapp" inputmode="numeric" maxlength="9" autocomplete="tel-national" />
+        <mat-icon matSuffix aria-hidden="true">chat</mat-icon>
+        <mat-hint>{{ 'perfilAnf.whatsappAyuda' | t }}</mat-hint>
+        @if (form.controls.whatsapp.hasError('pattern')) {
+          <mat-error>{{ 'perfilAnf.whatsappError' | t }}</mat-error>
+        }
+      </mat-form-field>
+
+      <button mat-flat-button type="submit" [disabled]="guardando()">
+        @if (guardando()) {
+          <mat-spinner diameter="20" aria-hidden="true" />
+        }
+        {{ 'perfilAnf.guardar' | t }}
+      </button>
+    </form>
+  }
+</section>

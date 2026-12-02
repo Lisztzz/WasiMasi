@@ -49,6 +49,23 @@ dd { margin: 0; font: var(--mat-sys-title-medium); color: var(--wm-primary); }
 }
 .nombre { font: var(--mat-sys-title-medium); margin-bottom: 4px; }
 .acciones { display: flex; flex-direction: column; gap: 12px; }
+
+/* Validación TB4 - Perfil de convivencia del anfitrión */
+.perfil-anfitrion { display: flex; flex-direction: column; gap: 10px; padding: 16px; border-radius: 12px; background: var(--wm-surface); border: 1px solid var(--wm-border); }
+.perfil-anfitrion h3 { margin: 4px 0 0; font: var(--mat-sys-title-small); color: var(--wm-primary); }
+.tipo-anfitrion { display: flex; align-items: center; gap: 8px; font: var(--mat-sys-title-small); color: var(--wm-primary); }
+.tipo-anfitrion mat-icon { color: var(--wm-secondary); }
+.sobre-mi { font: var(--mat-sys-body-medium); font-style: italic; }
+.habitos { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.habitos li {
+  display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px; border-radius: 100px;
+  background: var(--wm-container); color: var(--wm-on-container); font: var(--mat-sys-label-medium);
+}
+.habitos mat-icon { font-size: 16px; width: 16px; height: 16px; }
+.sin-perfil { font: var(--mat-sys-body-small); color: var(--mat-sys-on-surface-variant); }
+.whatsapp { --mat-button-outlined-label-text-color: #128c4a; --mat-button-outlined-outline-color: #128c4a; }
+.aviso-whatsapp { display: flex; align-items: center; gap: 8px; font: var(--mat-sys-body-small); color: var(--wm-primary); }
+.aviso-whatsapp mat-icon { font-size: 18px; width: 18px; height: 18px; }
 .formulario-visita { display: flex; flex-direction: column; gap: 12px; padding-top: 4px; }
 .formulario-visita h2 { margin: 0; }
 .formulario-visita > p { font: var(--mat-sys-body-small); color: var(--wm-on-surface); }
@@ -95,6 +112,7 @@ dd { margin: 0; font: var(--mat-sys-title-medium); color: var(--wm-primary); }
   .foto-principal { height: 240px; border-radius: 16px; }
   .miniaturas button { width: 88px; height: 64px; }
   .resumen { position: static; }
-  .acciones { flex-direction: row; }
-  .acciones button { flex: 1; }
+  .acciones { flex-direction: row; flex-wrap: wrap; }
+  .acciones button, .acciones a { flex: 1 1 140px; }
+  .aviso-whatsapp { flex-basis: 100%; }
 }

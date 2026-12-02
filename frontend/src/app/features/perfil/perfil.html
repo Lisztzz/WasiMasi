@@ -60,6 +60,11 @@
           <p class="nota">{{ 'verif.demo' | t }}</p>
         }
       </section>
+
+      <!-- Validación TB4 - Tipo de anfitrión, hábitos y WhatsApp -->
+      @if (u.rol === 'ANFITRION') {
+        <app-perfil-anfitrion />
+      }
     </div>
   } @else if (cargando()) {
     <p class="cargando" role="status"><mat-spinner diameter="24" aria-hidden="true" />{{ 'perfil.cargando' | t }}</p>

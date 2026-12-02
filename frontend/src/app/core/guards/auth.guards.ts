@@ -19,3 +19,7 @@ export const invitadoGuard: CanActivateFn = () =>
 /** Solo anfitriones (US06: publicar habitación). */
 export const anfitrionGuard: CanActivateFn = () =>
   inject(AuthService).esAnfitrion() ? true : inject(Router).createUrlTree(['/']);
+
+/** Validación TB4 - Solo buscadores (Mis solicitudes de visita). */
+export const buscadorGuard: CanActivateFn = () =>
+  inject(AuthService).usuario()?.rol === 'BUSCADOR' ? true : inject(Router).createUrlTree(['/']);

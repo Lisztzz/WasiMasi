@@ -33,6 +33,13 @@ export interface Publicacion {
   viviendaId?: number;
   anfitrionNombre: string;
   anfitrionVerificado: boolean;
+  /** Validación TB4 - Perfil de convivencia del anfitrión. */
+  anfitrionTipo?: 'ROOMIE' | 'PROPIETARIO';
+  anfitrionHabitos?: string[];
+  anfitrionSobreMi?: string;
+  anfitrionTieneWhatsapp?: boolean;
+  /** Solo llega en el detalle y solo para usuarios verificados. */
+  anfitrionWhatsapp?: string;
   titulo?: string | null;
   zona: string;
   precio: number;
